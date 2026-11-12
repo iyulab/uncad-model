@@ -646,6 +646,7 @@ fn convert(
                 .collect(),
             extrusion: extrusion(*mirrored),
             array: None,
+            clip: None,
         }),
         EntitySpec::PolygonMesh {
             layer,

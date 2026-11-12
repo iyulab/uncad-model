@@ -721,6 +721,52 @@ pub struct InsertEntity {
     /// [`InsertEntity::world_transform_at`] is the placement of one cell.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub array: Option<InsertArray>,
+    /// The boundary this reference's block is clipped to (AutoCAD's XCLIP),
+    /// as the file states it. `None` is an unclipped reference: a reader that
+    /// finds no clip leaves it `None`, and so does a document written before
+    /// the field existed. The model records the boundary; it does not cut the
+    /// block's curves with it, so a consumer that draws or measures the block
+    /// from its entities sees the whole block unless it applies the clip
+    /// itself -- or says that it does not ([`InsertClip`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clip: Option<InsertClip>,
+}
+
+/// The clip a block reference carries (DXF `SPATIAL_FILTER`, reached through
+/// the reference's extension dictionary entry `ACAD_FILTER` -> `SPATIAL`),
+/// kept as the file states it. Nothing here is interpreted: the boundary's
+/// coordinate system and the two matrices are the filter's own.
+///
+/// An inverted clip (the part outside the boundary is kept) is stored by the
+/// file with an extra record the model does not read; the boundary kept here
+/// is the filter's own, and nothing in this type says whether it is inverted.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct InsertClip {
+    /// The boundary's vertices (DXF 10, 20), in the boundary's own coordinate
+    /// system. Two vertices are a rectangle's opposite corners, three or more
+    /// a polygon.
+    pub boundary: Vec<Point2D>,
+    /// The normal of the boundary's plane (DXF 210).
+    pub extrusion: Point3D,
+    /// The origin of the boundary's coordinate system (DXF 11).
+    pub origin: Point3D,
+    /// Whether the clip is applied (DXF 71). A clip that is switched off
+    /// leaves the block whole.
+    pub enabled: bool,
+    /// The front clipping plane's distance (DXF 40), when the filter has one
+    /// (DXF 72).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub front_distance: Option<f64>,
+    /// The back clipping plane's distance (DXF 41), when the filter has one
+    /// (DXF 73).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub back_distance: Option<f64>,
+    /// The inverse of the reference's placement transformation: three rows of
+    /// four, row by row (the first twelve values of DXF 40 after the flags).
+    pub inverse_insert_matrix: [f64; 12],
+    /// The transformation into the boundary's coordinate system: three rows
+    /// of four, row by row (the next twelve values of DXF 40).
+    pub clip_matrix: [f64; 12],
 }
 
 /// The grid a multiple insert (MINSERT) places its block in: `columns` along

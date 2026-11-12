@@ -316,6 +316,7 @@ mod tests {
             attribs: Vec::new(),
             extrusion,
             array: None,
+            clip: None,
         }
     }
 
@@ -446,6 +447,7 @@ mod tests {
             attribs: Vec::new(),
             extrusion,
             array: None,
+            clip: None,
         }
     }
 

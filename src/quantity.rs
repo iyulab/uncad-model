@@ -85,6 +85,23 @@ pub fn quantity_of_json(entity: &Value, path: &str) -> Option<Quantity> {
 /// `path` is the top-level `measurement` -- the one number whose quantity
 /// depends on the entity rather than on its name.
 fn classify(path: &str, measurement: impl FnOnce() -> Option<Quantity>) -> Option<Quantity> {
+    // A 3x4 matrix is stored row by row: its fourth column is a translation
+    // (a length), the other nine values a linear map (ratios).
+    if let Some((name, index)) = path
+        .rsplit('.')
+        .next()
+        .and_then(|segment| segment.strip_suffix(']'))
+        .and_then(|segment| segment.split_once('['))
+    {
+        if matches!(name, "inverse_insert_matrix" | "clip_matrix") {
+            let column = index.parse::<usize>().ok()? % 4;
+            return Some(if column == 3 {
+                Quantity::Length
+            } else {
+                Quantity::Ratio
+            });
+        }
+    }
     let names: Vec<&str> = path
         .split('.')
         .map(|segment| segment.split('[').next().unwrap_or(segment))
@@ -137,7 +154,7 @@ fn named(name: &str, parent: Option<&str>) -> Option<Quantity> {
         "height" | "width" | "text_height" | "start_width" | "end_width" | "const_width"
         | "radius" | "elevation" | "reference_width" | "extents_width" | "extents_height"
         | "lens_length" | "length" | "arrow_size" | "column_widths" | "dash_pattern"
-        | "column_spacing" | "row_spacing" => Quantity::Length,
+        | "column_spacing" | "row_spacing" | "front_distance" | "back_distance" => Quantity::Length,
 
         "width_factor"
         | "bulge"
@@ -338,7 +355,11 @@ mod tests {
                 .split(|c: char| !c.is_alphanumeric() && c != '_')
                 .any(|token| NUMERIC.contains(&token));
             if numeric
-                && !matches!(name, "x" | "y" | "z" | "measurement")
+                // (A 3x4 matrix is classified by the index of the value, in `classify`.)
+                && !matches!(
+                    name,
+                    "x" | "y" | "z" | "measurement" | "inverse_insert_matrix" | "clip_matrix"
+                )
                 && named(name, None).is_none()
             {
                 missing.insert(name.to_string());

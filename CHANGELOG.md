@@ -9,6 +9,11 @@ bumps the minor version.
 
 ### Added
 
+- `InsertEntity::clip`, an `Option<InsertClip>`: the boundary a block reference is clipped to (AutoCAD's
+  XCLIP; DXF `SPATIAL_FILTER`), kept as the file states it -- the boundary's vertices, normal and origin, whether
+  the clip is applied, the front and back plane distances when present, and the filter's two 3x4 matrices. `None`
+  is an unclipped reference and writes nothing, so a document without a clip serializes as before, and one written
+  before the field existed reads as `None`. The model records the boundary and does not cut the block with it.
 - `InsertEntity::array`, an `Option<InsertArray>`: the grid of placements a multiple insert (MINSERT) makes
   of its block -- columns and rows (DXF 70, 71) and their spacings (44, 45). `None` is a single placement
   and writes nothing, so a document without a multiple insert serializes as before, and one written before
@@ -21,8 +26,8 @@ bumps the minor version.
 
 ### Changed
 
-- **Breaking:** `InsertEntity` has a new public field, so a struct literal of it names `array`
-  (`array: None` for a single placement).
+- **Breaking:** `InsertEntity` has two new public fields, so a struct literal of it names `array`
+  (`array: None` for a single placement) and `clip` (`clip: None` for an unclipped reference).
 
 ## [0.12.0] - 2026-11-05
 

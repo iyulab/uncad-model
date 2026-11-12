@@ -293,6 +293,18 @@ pub(crate) mod tests {
                     column_spacing: 1.5,
                     row_spacing: 2.5,
                 }),
+                clip: Some(InsertClip {
+                    boundary: vec![p2(0.0, 0.0), p2(4.0, 3.0)],
+                    extrusion: p3(0.0, 0.0, 1.0),
+                    origin: p3(0.0, 0.0, 0.0),
+                    enabled: true,
+                    front_distance: Some(1.0),
+                    back_distance: None,
+                    inverse_insert_matrix: [
+                        1.0, 0.0, 0.0, -5.0, 0.0, 1.0, 0.0, -5.0, 0.0, 0.0, 1.0, 0.0,
+                    ],
+                    clip_matrix: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+                }),
             }),
             Entity::Attrib(attrib),
             Entity::Attdef(AttdefEntity {
@@ -929,5 +941,25 @@ pub(crate) mod tests {
         let from_pretty: CadDatabase = serde_json::from_str(&pretty).expect("deserializable");
         assert_eq!(from_compact, db);
         assert_eq!(from_pretty, db);
+    }
+
+    #[test]
+    fn an_unclipped_insert_writes_no_clip_and_a_document_without_one_reads_as_unclipped() {
+        let clipped = one_of_each()
+            .into_iter()
+            .find_map(|e| match e {
+                Entity::Insert(i) if i.clip.is_some() => Some(i),
+                _ => None,
+            })
+            .expect("a clipped insert among the samples");
+        let written = serde_json::to_value(&clipped).expect("serializable");
+        assert!(written.get("clip").is_some());
+
+        let mut plain = clipped.clone();
+        plain.clip = None;
+        let written = serde_json::to_value(&plain).expect("serializable");
+        assert!(written.get("clip").is_none(), "{written}");
+        let read: InsertEntity = serde_json::from_value(written).expect("deserializable");
+        assert_eq!(read.clip, None);
     }
 }

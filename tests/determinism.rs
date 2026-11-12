@@ -113,6 +113,7 @@ fn drawing() -> CadDatabase {
             z: -1.0,
         },
         array: None,
+        clip: None,
     }));
 
     let mut mlinestyles = BTreeMap::new();
