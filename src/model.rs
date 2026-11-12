@@ -751,7 +751,9 @@ pub struct InsertClip {
     /// The origin of the boundary's coordinate system (DXF 11).
     pub origin: Point3D,
     /// Whether the clip is applied (DXF 71). A clip that is switched off
-    /// leaves the block whole.
+    /// leaves the block whole. (The DWG specification names this field the
+    /// display boundary flag; tools that implement XCLIP's ON and OFF store
+    /// that state here, which is how it is read.)
     pub enabled: bool,
     /// The front clipping plane's distance (DXF 40), when the filter has one
     /// (DXF 72).
