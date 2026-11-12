@@ -14,6 +14,11 @@ bumps the minor version.
   the clip is applied, the front and back plane distances when present, and the filter's two 3x4 matrices. `None`
   is an unclipped reference and writes nothing, so a document without a clip serializes as before, and one written
   before the field existed reads as `None`. The model records the boundary and does not cut the block with it.
+- `InsertClip::inverted`, an `Option<bool>`: whether the clip is inverted (the part outside the boundary is kept). A file states
+  it with a section named `ACAD_INVERTEDCLIP_ROUNDTRIP` in the `ACAD_XREC_ROUNDTRIP` record under the filter's extension
+  dictionary. `Some(true)` is a reader that found the section, `Some(false)` one that looked and did not, and `None` one that does
+  not read the record -- not known, which is not the same as not inverted. `None` writes nothing, so a document without it
+  serializes as before, and one written before the field existed reads as `None`.
 - `InsertEntity::array`, an `Option<InsertArray>`: the grid of placements a multiple insert (MINSERT) makes
   of its block -- columns and rows (DXF 70, 71) and their spacings (44, 45). `None` is a single placement
   and writes nothing, so a document without a multiple insert serializes as before, and one written before

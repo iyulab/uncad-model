@@ -738,8 +738,9 @@ pub struct InsertEntity {
 /// coordinate system and the two matrices are the filter's own.
 ///
 /// An inverted clip (the part outside the boundary is kept) is stored by the
-/// file with an extra record the model does not read; the boundary kept here
-/// is the filter's own, and nothing in this type says whether it is inverted.
+/// file with an extra record under the filter's own extension dictionary;
+/// the boundary kept here is the filter's own, and [`InsertClip::inverted`]
+/// says what a reader found of that record.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct InsertClip {
     /// The boundary's vertices (DXF 10, 20), in the boundary's own coordinate
@@ -769,6 +770,16 @@ pub struct InsertClip {
     /// The transformation into the boundary's coordinate system: three rows
     /// of four, row by row (the next twelve values of DXF 40).
     pub clip_matrix: [f64; 12],
+    /// Whether the clip is inverted: the part of the block outside the
+    /// boundary is kept and the part inside is hidden. A file states it with
+    /// a section named `ACAD_INVERTEDCLIP_ROUNDTRIP` in the record
+    /// `ACAD_XREC_ROUNDTRIP` of the filter's extension dictionary.
+    /// `Some(true)` is a reader that found that section, `Some(false)` one
+    /// that looked and found the record without it (or no record), and
+    /// `None` one that does not read the record or could not follow the
+    /// chain to it -- "not known", not "not inverted".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inverted: Option<bool>,
 }
 
 /// The grid a multiple insert (MINSERT) places its block in: `columns` along
