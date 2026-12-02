@@ -7,6 +7,8 @@ bumps the minor version.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-02
+
 ### Added
 
 - `InsertEntity::clip`, an `Option<InsertClip>`: the boundary a block reference is clipped to (AutoCAD's
